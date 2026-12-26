@@ -1,0 +1,33 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Dedicated static portfolio bucket with anonymous read access to index.html only
+Resources:
+  Portfolio:
+    Type: AWS::S3::Bucket
+    Properties:
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: false
+        RestrictPublicBuckets: false
+      WebsiteConfiguration:
+        IndexDocument: index.html
+  PortfolioRead:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Portfolio
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: ReadHomePage
+            Effect: Allow
+            Principal: '*'
+            Action: s3:GetObject
+            Resource: !Sub '${Portfolio.Arn}/index.html'
+Outputs:
+  Website:
+    Value: !GetAtt Portfolio.WebsiteURL
+  BucketName:
+    Value: !Ref Portfolio
